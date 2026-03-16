@@ -1,0 +1,27 @@
+# Model (too large for GitHub)
+model/currency_model.h5
+model/*.png
+
+# Dataset (too large)
+dataset/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+
+# Virtual env
+venv/
+env/
+.env
+
+# Uploads
+static/uploads/*
+!static/uploads/.gitkeep
+
+# OS files
+.DS_Store
+Thumbs.db

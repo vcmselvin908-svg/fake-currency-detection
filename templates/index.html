@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fake Currency Detector</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ── NAVBAR ────────────────────────────────────────────────────────────── -->
+<nav class="navbar">
+  <div class="nav-brand">💵 FakeCurrency<span>Detector</span></div>
+  <div class="nav-status {{ 'ready' if model_ready else 'not-ready' }}">
+    {% if model_ready %}
+      <span class="dot green"></span> Model Ready
+    {% else %}
+      <span class="dot red"></span> Model Not Trained
+    {% endif %}
+  </div>
+</nav>
+
+<!-- ── HERO ──────────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <h1>Detect Counterfeit<br><span>Currency Notes</span></h1>
+  <p>Upload an image, take a photo, or use live camera — our CNN analyses in seconds</p>
+  {% if not model_ready %}
+  <div class="alert-banner">
+    ⚠️ Model not trained yet! Run: <code>python -m src.train_model</code>
+  </div>
+  {% endif %}
+</section>
+
+<!-- ── TABS ──────────────────────────────────────────────────────────────── -->
+<main class="container">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="upload">📁 Upload Image</button>
+    <button class="tab-btn" data-tab="camera">📸 Camera Snapshot</button>
+    <button class="tab-btn" data-tab="live">🎥 Live Webcam</button>
+  </div>
+
+  <!-- ─── TAB 1: Upload ──────────────────────────────────────────────────── -->
+  <div id="tab-upload" class="tab-content active">
+    <div class="card-grid">
+      <!-- Left: Upload -->
+      <div class="card">
+        <h3>📤 Upload Currency Image</h3>
+        <div class="drop-zone" id="dropZone">
+          <div class="drop-icon">🖼️</div>
+          <p>Drag & drop image here<br><span>or click to browse</span></p>
+          <input type="file" id="fileInput" accept="image/*" hidden />
+        </div>
+        <img id="previewImg" class="preview-img hidden" alt="Preview" />
+        <button class="btn-primary" id="analyseBtn" disabled>🔍 Analyse Note</button>
+      </div>
+
+      <!-- Right: Result -->
+      <div class="card" id="resultCard">
+        <h3>🔍 Detection Result</h3>
+        <div id="resultBox" class="result-placeholder">
+          <div class="placeholder-icon">🧠</div>
+          <p>Upload an image and click<br><strong>Analyse Note</strong></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visual breakdown -->
+    <div class="card" id="breakdownCard" style="display:none;">
+      <h3>🖼️ Visual Feature Breakdown</h3>
+      <div class="breakdown-grid" id="breakdownGrid"></div>
+    </div>
+  </div>
+
+  <!-- ─── TAB 2: Camera Snapshot ─────────────────────────────────────────── -->
+  <div id="tab-camera" class="tab-content hidden">
+    <div class="card-grid">
+      <div class="card">
+        <h3>📸 Camera Snapshot</h3>
+        <p class="hint">Allow camera access → point at note → click Capture</p>
+        <div class="cam-wrap">
+          <video id="snapVideo" autoplay playsinline></video>
+          <canvas id="snapCanvas" hidden></canvas>
+        </div>
+        <div class="btn-row">
+          <button class="btn-secondary" id="startSnapCam">📷 Start Camera</button>
+          <button class="btn-primary"   id="captureBtn" disabled>🔴 Capture &amp; Analyse</button>
+        </div>
+        <img id="snapPreview" class="preview-img hidden" alt="Snapshot" />
+      </div>
+
+      <div class="card">
+        <h3>🔍 Snapshot Result</h3>
+        <div id="snapResultBox" class="result-placeholder">
+          <div class="placeholder-icon">📸</div>
+          <p>Capture a photo to detect</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── TAB 3: Live Webcam ─────────────────────────────────────────────── -->
+  <div id="tab-live" class="tab-content hidden">
+    <div class="live-controls">
+      <select id="camIndexSelect" class="select-input">
+        <option value="0">Camera 0 (Default)</option>
+        <option value="1">Camera 1</option>
+        <option value="2">Camera 2</option>
+      </select>
+      <button class="btn-primary"   id="startLiveBtn">▶️ Start Live Camera</button>
+      <button class="btn-danger"    id="stopLiveBtn" disabled>⏹️ Stop</button>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <h3>🎥 Live Feed <span class="live-badge hidden" id="liveBadge">● LIVE</span></h3>
+        <div class="live-feed-wrap" id="liveFeedWrap">
+          <div class="live-placeholder" id="livePlaceholder">
+            <div style="font-size:3rem;">📷</div>
+            <p>Click <strong>▶️ Start Live Camera</strong> to begin</p>
+          </div>
+          <img id="liveImg" class="hidden" src="" alt="Live feed" />
+        </div>
+        <p class="live-status" id="liveStatus"></p>
+      </div>
+
+      <div class="card">
+        <h3>🔍 Live Detection</h3>
+        <div id="liveResultBox" class="result-placeholder">
+          <div class="placeholder-icon">🎥</div>
+          <p>Start camera to see live results</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ── FOOTER ─────────────────────────────────────────────────────────────── -->
+<footer>
+  <p>Fake Currency Detection System &nbsp;·&nbsp; CNN + OpenCV + Flask</p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
